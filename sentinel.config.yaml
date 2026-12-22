@@ -1,4 +1,3 @@
 version: 1.0
 
-user_settings:
-  reviewers: [grabbou]
+reviewers: [grabbou]
