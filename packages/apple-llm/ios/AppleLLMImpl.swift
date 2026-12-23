@@ -25,14 +25,11 @@ private let supportsVisionTools = true
 private let supportsVisionTools = false
 #endif
 // SpotlightSearchTool lives in the Core Spotlight + FoundationModels cross-import
-// overlay. The Simulator has it, but not the model assets the tool needs
-#if compiler(>=6.4) && canImport(_CoreSpotlight_FoundationModels)
+// overlay. The Simulator SDK ships the overlay module but not SpotlightSearchTool,
+// so the tool is compiled out of Simulator builds
+#if compiler(>=6.4) && canImport(_CoreSpotlight_FoundationModels) && !targetEnvironment(simulator)
 import CoreSpotlight
-#if targetEnvironment(simulator)
-private let supportsSpotlightTool = false
-#else
 private let supportsSpotlightTool = true
-#endif
 #else
 private let supportsSpotlightTool = false
 #endif
@@ -1188,8 +1185,7 @@ public class AppleLLMImpl: NSObject {
       break
     }
 #endif
-#if compiler(>=6.4) && canImport(_CoreSpotlight_FoundationModels)
-    // The Simulator can create the tool, but not run it
+#if compiler(>=6.4) && canImport(_CoreSpotlight_FoundationModels) && !targetEnvironment(simulator)
     if toolName == "spotlight" && supportsSpotlightTool {
       // Searches the app's Core Spotlight index. The default guide is sized for
       // large context windows and overflows the on-device model's, so it gets
